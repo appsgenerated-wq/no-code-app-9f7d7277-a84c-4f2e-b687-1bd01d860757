@@ -1,0 +1,36 @@
+name: AppleOrchard
+description: An application to discover, track, and manage different varieties of apples.
+
+entities:
+  User:
+    authenticable: true
+    properties:
+      - name
+      - { name: email, type: email, validation: { required: true, unique: true } }
+      - { name: role, type: choice, options: { values: [admin, user], default: user } }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [read]
+      - role: user
+        permissions: [update]
+        condition: "user.id === id"
+
+  AppleVariety:
+    properties:
+      - { name: name, validation: { required: true } }
+      - { name: description, type: text }
+      - { name: taste_profile, type: choice, options: { values: ['Sweet', 'Tart', 'Sweet-Tart'], default: 'Sweet-Tart' } }
+      - { name: origin, type: string }
+      - { name: image, type: image, options: { sizes: { thumbnail: { width: 400, height: 300 } } } }
+    belongsTo:
+      - { name: owner, entity: User }
+    access_policies:
+      - role: admin
+        permissions: [create, read, update, delete]
+      - role: user
+        permissions: [create, read]
+      - role: user
+        permissions: [update, delete]
+        condition: "user.id === owner.id"
